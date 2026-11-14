@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
 import SectionHeader from '../../shared/SectionHeader/SectionHeader';
 import Button from '../../shared/Button/Button';
+import CvPreview from './CvPreview';
 import styles from './About.module.css';
 import profileImg from '../../../assets/profile.jpg';
+
+const CV_URL = 'https://docs.google.com/document/d/1XNoR1V4nSs4bmTwm2FmwyOBC9UlB4ovCCoJmU9HfsOU/edit?usp=sharing';
 
 const STATS = [
   { value: '1+',  label: 'Years Experience' },
@@ -60,13 +63,15 @@ function About() {
             </div>
 
             <div className={styles.actions}>
-              <Button
-                href="/assets/pdf/Yashwaldia_resume.pdf"
-                variant="primary"
-                target="_blank"
-              >
-                Download CV
-              </Button>
+              <CvPreview>
+                <Button
+                  href={CV_URL}
+                  variant="primary"
+                  target="_blank"
+                >
+                  Download CV
+                </Button>
+              </CvPreview>
               <Button href="#contact" variant="outline">Let's Talk</Button>
             </div>
           </motion.div>
