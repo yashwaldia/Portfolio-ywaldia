@@ -1,28 +1,51 @@
+import { lazy, Suspense, useEffect } from 'react';
 import Navbar       from './components/layout/Navbar/Navbar';
 import Footer       from './components/layout/Footer/Footer';
 import ScrollToTop  from './components/layout/ScrollToTop/ScrollToTop';
 import Hero         from './components/sections/Hero/Hero';
 import About        from './components/sections/About/About';
-import Skills       from './components/sections/Skills/Skills';
-import Qualification from './components/sections/Qualification/Qualification';
-import Services     from './components/sections/Services/Services';
-import Projects     from './components/sections/Projects/Projects';
-import CTABanner    from './components/sections/CTABanner/CTABanner';
-import Contact      from './components/sections/Contact/Contact';
+// import Services  from './components/sections/Services/Services';
+
+const loadQualification = () => import('./components/sections/Qualification/Qualification');
+const loadProjects      = () => import('./components/sections/Projects/Projects');
+const loadSkills        = () => import('./components/sections/Skills/Skills');
+const loadCTABanner     = () => import('./components/sections/CTABanner/CTABanner');
+const loadContact       = () => import('./components/sections/Contact/Contact');
+
+const Qualification = lazy(loadQualification);
+const Projects      = lazy(loadProjects);
+const Skills        = lazy(loadSkills);
+const CTABanner     = lazy(loadCTABanner);
+const Contact       = lazy(loadContact);
 
 function App() {
+  // Fetch the below-the-fold chunks while the browser is idle,
+  // so they are ready by the time the user scrolls.
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+    idle(() => {
+      loadQualification();
+      loadProjects();
+      loadSkills();
+      loadCTABanner();
+      loadContact();
+    });
+  }, []);
+
   return (
     <>
       <Navbar />
       <main>
         <Hero />
         <About />
-        <Qualification />
-        <Projects />
-        <Skills />
-        {/* <Services /> */}
-        <CTABanner />
-        <Contact />
+        <Suspense fallback={null}>
+          <Qualification />
+          <Projects />
+          <Skills />
+          {/* <Services /> */}
+          <CTABanner />
+          <Contact />
+        </Suspense>
       </main>
       <Footer />
       <ScrollToTop />

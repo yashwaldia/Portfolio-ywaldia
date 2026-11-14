@@ -1,8 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { FiGithub, FiLinkedin } from 'react-icons/fi';
 import Button from '../../shared/Button/Button';
 import styles from './Hero.module.css';
+
+// Lottie (player + wasm + remote animation) is heavy, so load it after first paint.
+const DotLottieReact = lazy(() =>
+  import('@lottiefiles/dotlottie-react').then((m) => ({ default: m.DotLottieReact }))
+);
 
 function Hero() {
   return (
@@ -98,12 +103,14 @@ function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.3 }}
         >
-          <DotLottieReact
-            src="https://lottie.host/5adf4170-74ba-4a08-b3b4-924ecdfc5fde/Ex2lPTYhQ4.lottie"
-            loop
-            autoplay
-            className={styles.lottie}
-          />
+          <Suspense fallback={null}>
+            <DotLottieReact
+              src="https://lottie.host/5adf4170-74ba-4a08-b3b4-924ecdfc5fde/Ex2lPTYhQ4.lottie"
+              loop
+              autoplay
+              className={styles.lottie}
+            />
+          </Suspense>
         </motion.div>
 
         {/* Scroll indicator */}
