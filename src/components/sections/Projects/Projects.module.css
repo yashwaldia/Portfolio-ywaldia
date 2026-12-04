@@ -272,37 +272,164 @@
 
 /* ── Tablet (≤900px) ─────────────── */
 @media (max-width: 900px) {
-  .bigRow   { grid-template-columns: 1fr; }
-  .smallRow { grid-template-columns: repeat(2, 1fr); }
+  .bigRow   { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-4); }
+  .smallRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .smallRow > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
-/* ── Mobile (≤600px) ─────────────── */
-@media (max-width: 600px) {
+/* ── Mobile (≤640px) — 2 adjacent cards per row with clean stacked preview + info ── */
+@media (max-width: 640px) {
   .bigRow,
-  .smallRow { grid-template-columns: 1fr; }
-
-  .bigCell  .cardImg { aspect-ratio: 4 / 3; }
-  .smallCell .cardImg { aspect-ratio: 3 / 2; }
-
-  .overlay {
-    opacity: 1;
-    background: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 0.97) 0%,
-      rgba(0, 0, 0, 0.85) 50%,
-      rgba(0, 0, 0, 0.25) 100%
-    );
+  .smallRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
-  .overlayContent { transform: translateY(0); }
-  .tags           { max-height: none; }
-  .cardImg        { padding: 6px 6px 0 6px; }
-  .cardImg::before { height: 20px; }
+  .bigRow {
+    margin-bottom: 10px;
+  }
+
+  .bigCell,
+  .smallCell {
+    display: flex;
+    min-width: 0;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-md);
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .cardImg {
+    padding: 6px 6px 0 6px;
+    flex-shrink: 0;
+  }
+
+  .bigCell .cardImg,
+  .smallCell .cardImg {
+    aspect-ratio: 16 / 10;
+  }
+
+  .smallRow > :last-child:nth-child(odd) .cardImg {
+    aspect-ratio: 16 / 9;
+  }
+
+  .cardImg::before {
+    height: 16px;
+    border-radius: 4px 4px 0 0;
+    background-image:
+      radial-gradient(circle at 8px 8px, #ff5f57 2.5px, transparent 2.5px),
+      radial-gradient(circle at 16px 8px, #febc2e 2.5px, transparent 2.5px),
+      radial-gradient(circle at 24px 8px, #28c840 2.5px, transparent 2.5px);
+  }
+
+  .cardImg img {
+    height: calc(100% - 16px);
+  }
+
+  .overlay {
+    position: static;
+    flex: 1;
+    opacity: 1;
+    pointer-events: auto;
+    background: var(--color-surface);
+    padding: 10px;
+    justify-content: flex-start;
+    border-radius: 0;
+  }
+
+  .overlayContent {
+    transform: none;
+    height: 100%;
+    max-height: none;
+    overflow: visible;
+    gap: 6px;
+  }
+
+  .typeTag {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+  }
+
+  .bigCell .cardTitle,
+  .smallCell .cardTitle,
+  .cardTitle {
+    font-size: 0.85rem;
+    color: var(--color-text);
+    line-height: 1.25;
+  }
+
+  .descRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .cardDesc {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    line-height: 1.45;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .moreBtn {
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+
+  .tags {
+    gap: 4px;
+    max-height: 22px;
+  }
+
+  .tags > span {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+  }
+
+  .links {
+    margin-top: auto;
+    padding-top: 6px;
+    gap: 6px;
+  }
+
+  .linkBtn,
+  .linkGhost {
+    font-size: 0.68rem;
+    padding: 5px 8px;
+    gap: 3px;
+  }
+
+  .linkGhost {
+    color: var(--color-text);
+    border-color: var(--color-border);
+  }
 }
 
-/* ── Small phones (≤400px) ───────── */
-@media (max-width: 400px) {
-  .bigCell .cardImg,
-  .smallCell .cardImg { aspect-ratio: 1 / 1; }
-  .overlay            { padding: var(--space-3); }
+/* ── Very small phones (≤360px) ───────── */
+@media (max-width: 360px) {
+  .bigRow,
+  .smallRow {
+    gap: 8px;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+
+  .linkBtn,
+  .linkGhost {
+    padding: 4px 7px;
+    font-size: 0.64rem;
+  }
 }

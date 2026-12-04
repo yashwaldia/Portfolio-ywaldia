@@ -28,6 +28,7 @@ function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -50,17 +51,54 @@ function Navbar() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const sections = NAV_LINKS.map(l => document.querySelector(l.href)).filter(Boolean);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) setActiveLink(`#${entry.target.id}`);
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px' }
-    );
-    sections.forEach(s => observer.observe(s));
-    return () => sections.forEach(s => observer.unobserve(s));
+    let rafId = null;
+
+    const updateActiveSection = () => {
+      rafId = null;
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      if (scrollY < 100) {
+        setActiveLink('#home');
+        return;
+      }
+
+      if (scrollY + viewportHeight >= docHeight - 60) {
+        setActiveLink(NAV_LINKS[NAV_LINKS.length - 1].href);
+        return;
+      }
+
+      const anchorY = viewportHeight * 0.35;
+      let current = NAV_LINKS[0].href;
+
+      for (const { href } of NAV_LINKS) {
+        const el = document.querySelector(href);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= anchorY) {
+          current = href;
+        }
+      }
+
+      setActiveLink(current);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('hashchange', scheduleUpdate);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('hashchange', scheduleUpdate);
+    };
   }, []);
 
   const handleNavClick = (href) => {

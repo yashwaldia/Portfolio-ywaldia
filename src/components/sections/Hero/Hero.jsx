@@ -46,7 +46,7 @@ function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            Full-Stack Developer
+            Software Developer
             <span className={styles.accent}> — React & React Native</span>
           </motion.h2>
 
@@ -133,9 +133,9 @@ function Hero() {
                     id="luna-cloud"
                     role="tooltip"
                     className={styles.lunaCloud}
-                    initial={{ opacity: 0, y: 10, scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.94 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 5 }}
                     transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <span className={styles.lunaText}>

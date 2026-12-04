@@ -17,7 +17,7 @@ export const workData = [
   },
   {
     id: 'work-2',
-    title: 'Freelance Frontend Developer',
+    title: 'Freelance Software Developer',
     company: 'Freelancer.com  ·  ⭐ 4.8 / 5',
     period: '2024 – 2026',
     description:

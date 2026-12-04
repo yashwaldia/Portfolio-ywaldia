@@ -1,8 +1,9 @@
 .
+├── .env.example                     (optional FormSubmit endpoint override)
+├── bun.lock
 ├── eslint.config.js
 ├── index.html
 ├── netlify.toml
-├── package-lock.json
 ├── package.json
 ├── PROJECT_STRUCTURE.txt
 ├── public
@@ -22,8 +23,14 @@
 ├── README.md
 ├── src
 │   ├── App.css
-│   ├── App.jsx                      (below-the-fold sections are lazy-loaded)
+│   ├── App.jsx                      (section order & idle-prefetched lazy sections)
 │   ├── assets
+│   │   ├── images
+│   │   │   ├── crowd_walkers_a_1796368826159.jpg
+│   │   │   ├── crowd_walkers_b_1796368829820.jpg
+│   │   │   ├── crowd_walkers_c_1796368828877.jpg
+│   │   │   ├── luna_real_ginger_cat_1796374469387.jpg
+│   │   │   └── yash_cute_tech_bw_1796372637270.jpg
 │   │   ├── profile.jpg
 │   │   └── react.svg
 │   ├── components
@@ -44,13 +51,18 @@
 │   │   │   │   ├── CvPreview.jsx    (hover preview of the CV on Download CV)
 │   │   │   │   └── CvPreview.module.css
 │   │   │   ├── Contact
-│   │   │   │   ├── Contact.jsx
+│   │   │   │   ├── Contact.jsx      (FormSubmit AJAX form + mailto fallback)
 │   │   │   │   └── Contact.module.css
+│   │   │   ├── CrowdScene
+│   │   │   │   ├── CrowdScene.jsx   ("Still in the rush." interactive WebGL section)
+│   │   │   │   ├── CrowdScene.module.css
+│   │   │   │   ├── CrowdWebGLStage.js (Three.js scene, motion-blur shaders, Luna hover)
+│   │   │   │   └── spriteExtractor.js (alpha sprite extraction for hero, Luna & crowd)
 │   │   │   ├── CTABanner
-│   │   │   │   ├── CTABanner.jsx
+│   │   │   │   ├── CTABanner.jsx    (placed directly below Projects)
 │   │   │   │   └── CTABanner.module.css
 │   │   │   ├── Hero
-│   │   │   │   ├── Hero.jsx         (Lottie animation is lazy-loaded)
+│   │   │   │   ├── Hero.jsx         (lazy-loaded Lottie animation + Luna hover cloud)
 │   │   │   │   └── Hero.module.css
 │   │   │   ├── Projects
 │   │   │   │   ├── ProjectCard.jsx
@@ -90,8 +102,10 @@
 │       ├── animations.css
 │       ├── global.css
 │       └── variables.css
-└── vite.config.js                   (vendor chunk splitting)
+└── vite.config.js                   (vendor chunk splitting incl. react, motion, three, icons)
 
 Notes
+- Page section order: Hero -> About -> Qualification -> Projects -> CTABanner -> Skills -> CrowdScene -> Contact.
 - The CV link points to a Google Doc (see About.jsx); there is no local PDF anymore.
+- Contact form submits via FormSubmit AJAX with a pre-filled mailto fallback (see Contact.jsx and .env.example).
 - Netlify caching rules live in netlify.toml.

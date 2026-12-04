@@ -44,7 +44,7 @@ function About() {
             transition={{ duration: 0.6, ease: 'easeOut', delay: 0.1 }}
           >
             <p className={styles.description}>
-              I'm a <strong>Full-Stack Developer</strong> with a B.Tech in Computer
+              I'm a <strong>Software Developer</strong> with a B.Tech in Computer
               Science (AI/ML) from NIET, Greater Noida. I specialize in
               <strong> React.js, TypeScript, and React Native</strong> — building
               everything from AI voice assistants to cross-platform mobile apps.
