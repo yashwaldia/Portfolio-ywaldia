@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CrowdWebGLStage } from './CrowdWebGLStage';
 import heroCharImg from '../../../assets/images/yash_cute_tech_bw_1796372637270.jpg';
+import lunaCatImg from '../../../assets/images/luna_real_ginger_cat_1796374469387.jpg';
 import crowdSheetA from '../../../assets/images/crowd_walkers_a_1796368826159.jpg';
 import crowdSheetB from '../../../assets/images/crowd_walkers_b_1796368829820.jpg';
 import crowdSheetC from '../../../assets/images/crowd_walkers_c_1796368828877.jpg';
@@ -12,6 +14,7 @@ function CrowdScene() {
   const mountRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);
+  const [catTooltip, setCatTooltip] = useState({ hovered: false, x: 0, y: 0 });
 
   useEffect(() => {
     const el = mountRef.current;
@@ -23,12 +26,16 @@ function CrowdScene() {
 
     const stage = new CrowdWebGLStage(el, {
       heroSrc: heroCharImg,
+      catSrc: lunaCatImg,
       crowdSheets: CROWD_SHEETS,
       onReady: () => {
         setReady(true);
       },
       onError: () => {
         setFallback(true);
+      },
+      onCatHover: (info) => {
+        setCatTooltip(info);
       },
     });
 
@@ -65,6 +72,35 @@ function CrowdScene() {
               ref={mountRef}
               className={`${styles.canvasMount} ${ready ? styles.canvasReady : ''}`}
             />
+
+            {/* Dedicated non-motion anchor so Framer Motion never overrides translate(-50%, -100%) */}
+            <AnimatePresence>
+              {ready && catTooltip.hovered && (
+                <div
+                  className={styles.lunaAnchor}
+                  style={{
+                    left: `${catTooltip.x}px`,
+                    top: `${Math.max(58, catTooltip.y)}px`,
+                  }}
+                >
+                  <motion.div
+                    role="tooltip"
+                    className={styles.lunaCloud}
+                    initial={{ opacity: 0, y: 8, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 5, scale: 0.94 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <span className={styles.lunaText}>
+                      Her name is <strong className={styles.lunaName}>Luna</strong>
+                    </span>
+                    <span className={styles.cloudDotLg} aria-hidden="true" />
+                    <span className={styles.cloudDotSm} aria-hidden="true" />
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
+
             {!ready && (
               <div className={styles.loadingState} aria-hidden="true">
                 <img
@@ -83,6 +119,12 @@ function CrowdScene() {
               alt="Illustrated monochrome portrait of Yash standing still in the center"
               referrerPolicy="no-referrer"
               className={styles.fallbackImg}
+            />
+            <img
+              src={lunaCatImg}
+              alt="Luna the orange indie cat sitting calmly beside Yash"
+              referrerPolicy="no-referrer"
+              className={styles.fallbackCat}
             />
           </div>
         )}

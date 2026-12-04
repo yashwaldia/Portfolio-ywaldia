@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { loadHeroSprite, loadCrowdSheetSprites } from './spriteExtractor';
+import { loadHeroSprite, loadColorSprite, loadCrowdSheetSprites } from './spriteExtractor';
 
 const PAPER_COLOR = new THREE.Color('#ffffff');
+const _projVec = new THREE.Vector3();
 
 const SPRITE_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -192,12 +193,14 @@ const LANE_CONFIGS = [
 ];
 
 export class CrowdWebGLStage {
-  constructor(container, { heroSrc, crowdSheets, onReady, onError }) {
+  constructor(container, { heroSrc, catSrc, crowdSheets, onReady, onError, onCatHover }) {
     this.container = container;
     this.heroSrc = heroSrc;
+    this.catSrc = catSrc;
     this.crowdSheets = crowdSheets;
     this.onReady = onReady;
     this.onError = onError;
+    this.onCatHover = onCatHover;
 
     this.disposed = false;
     this.paused = false;
@@ -207,6 +210,10 @@ export class CrowdWebGLStage {
 
     this.pointerTarget = { x: 0, y: 0 };
     this.pointerSmooth = { x: 0, y: 0 };
+    this.pointerPx = { x: -9999, y: -9999 };
+    this.catHovered = false;
+    this.catPinned = false;
+    this.lastCatAnchor = { x: -1, y: -1 };
 
     this.frameId = 0;
     this.lastTime = 0;
@@ -219,6 +226,10 @@ export class CrowdWebGLStage {
     this.walkers = [];
     this.heroMesh = null;
     this.heroShadow = null;
+    this.catMesh = null;
+    this.catShadow = null;
+    this.catPos = { x: 0.62, z: 0.08 };
+    this.catBaseScale = { x: 0.65, y: 0.74 };
 
     this.isSoftwareGl = detectSoftwareWebGL();
     this._init();
@@ -299,8 +310,9 @@ export class CrowdWebGLStage {
     // Load and slice sprite assets
     const maxAnisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     try {
-      const [heroSprite, ...sheetArrays] = await Promise.all([
+      const [heroSprite, catSprite, ...sheetArrays] = await Promise.all([
         loadHeroSprite(this.heroSrc, maxAnisotropy),
+        this.catSrc ? loadColorSprite(this.catSrc, maxAnisotropy) : Promise.resolve(null),
         ...this.crowdSheets.map((src) => loadCrowdSheetSprites(src, maxAnisotropy)),
       ]);
 
@@ -308,8 +320,9 @@ export class CrowdWebGLStage {
 
       const crowdSprites = sheetArrays.flat();
       this.textures.push(heroSprite.texture, ...crowdSprites.map((s) => s.texture));
+      if (catSprite) this.textures.push(catSprite.texture);
 
-      this._buildHero(heroSprite);
+      this._buildHeroAndCat(heroSprite, catSprite);
       this._buildCrowd(crowdSprites);
 
       if (!this.isSoftwareGl) {
@@ -344,40 +357,150 @@ export class CrowdWebGLStage {
     this.stageHalfWidth = Math.max(4.6, halfWAtZero + 1.9);
   }
 
-  _buildHero(heroSprite) {
+  _buildHeroAndCat(heroSprite, catSprite) {
     const heroHeight = 2.38;
     const heroWidth = heroHeight * heroSprite.aspect;
 
-    const mat = createSpriteMaterial(heroSprite.texture, {
+    const catHeight = 0.74;
+    const catWidth = catSprite ? catHeight * catSprite.aspect : 0;
+    const pairGap = catSprite ? 0.08 : 0;
+    const totalWidth = heroWidth + pairGap + catWidth;
+
+    // Symmetrically center Yash + Luna together around x = 0
+    const heroX = catSprite ? -totalWidth * 0.5 + heroWidth * 0.5 : 0;
+    const catX = catSprite ? totalWidth * 0.5 - catWidth * 0.5 : 0;
+    const catZ = 0.08;
+
+    const heroMat = createSpriteMaterial(heroSprite.texture, {
       flipX: false,
       depthFade: 0.0,
       opacity: 1.0,
       stageHalfWidth: this.stageHalfWidth,
     });
-    this.materials.push(mat);
+    this.materials.push(heroMat);
 
-    const mesh = new THREE.Mesh(this.spriteGeo, mat);
-    mesh.scale.set(heroWidth, heroHeight, 1);
-    mesh.position.set(0, 0, 0);
-    mesh.renderOrder = 0;
-    this.scene.add(mesh);
+    const heroMesh = new THREE.Mesh(this.spriteGeo, heroMat);
+    heroMesh.scale.set(heroWidth, heroHeight, 1);
+    heroMesh.position.set(heroX, 0, 0);
+    heroMesh.renderOrder = 0;
+    this.scene.add(heroMesh);
 
-    const shadowMat = new THREE.MeshBasicMaterial({
+    const heroShadowMat = new THREE.MeshBasicMaterial({
       map: this.shadowTexture,
       transparent: true,
       opacity: 0.9,
       depthWrite: false,
     });
-    this.materials.push(shadowMat);
-    const shadow = new THREE.Mesh(this.shadowGeo, shadowMat);
-    shadow.scale.set(heroWidth * 1.15, 0.45, 1);
-    shadow.position.set(0, 0.01, 0);
-    shadow.renderOrder = -50;
-    this.scene.add(shadow);
+    this.materials.push(heroShadowMat);
+    const heroShadow = new THREE.Mesh(this.shadowGeo, heroShadowMat);
+    heroShadow.scale.set(heroWidth * 1.15, 0.45, 1);
+    heroShadow.position.set(heroX, 0.01, 0);
+    heroShadow.renderOrder = -50;
+    this.scene.add(heroShadow);
 
-    this.heroMesh = mesh;
+    this.heroMesh = heroMesh;
     this.heroBaseScale = { x: heroWidth, y: heroHeight };
-    this.heroShadow = shadow;
+    this.heroShadow = heroShadow;
+
+    if (!catSprite) return;
+
+    const catMat = createSpriteMaterial(catSprite.texture, {
+      flipX: false,
+      depthFade: 0.0,
+      opacity: 1.0,
+      stageHalfWidth: this.stageHalfWidth,
+    });
+    this.materials.push(catMat);
+
+    const catMesh = new THREE.Mesh(this.spriteGeo, catMat);
+    catMesh.scale.set(catWidth, catHeight, 1);
+    catMesh.position.set(catX, 0, catZ);
+    catMesh.renderOrder = 8;
+    this.scene.add(catMesh);
+
+    const catShadowMat = new THREE.MeshBasicMaterial({
+      map: this.shadowTexture,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    });
+    this.materials.push(catShadowMat);
+    const catShadow = new THREE.Mesh(this.shadowGeo, catShadowMat);
+    catShadow.scale.set(catWidth * 1.05, 0.34, 1);
+    catShadow.position.set(catX, 0.01, catZ);
+    catShadow.renderOrder = -48;
+    this.scene.add(catShadow);
+
+    this.catMesh = catMesh;
+    this.catShadow = catShadow;
+    this.catPos = { x: catX, z: catZ };
+    this.catBaseScale = { x: catWidth, y: catHeight };
+  }
+
+  _getCatScreenRect() {
+    if (!this.catMesh || !this.camera) return null;
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (w <= 0 || h <= 0) return null;
+
+    const halfW = this.catBaseScale.x * 0.52;
+    const topY = this.catBaseScale.y;
+
+    _projVec.set(this.catPos.x - halfW, 0, this.catPos.z).project(this.camera);
+    const leftPx = (_projVec.x * 0.5 + 0.5) * w;
+    const bottomPx = (-_projVec.y * 0.5 + 0.5) * h;
+
+    _projVec.set(this.catPos.x + halfW, topY, this.catPos.z).project(this.camera);
+    const rightPx = (_projVec.x * 0.5 + 0.5) * w;
+    const topPx = (-_projVec.y * 0.5 + 0.5) * h;
+
+    // Exact top-center of Luna's head for crisp centered tooltip alignment
+    _projVec.set(this.catPos.x, topY, this.catPos.z).project(this.camera);
+    const anchorX = (_projVec.x * 0.5 + 0.5) * w;
+    const anchorY = (-_projVec.y * 0.5 + 0.5) * h;
+
+    const minX = Math.min(leftPx, rightPx) - 10;
+    const maxX = Math.max(leftPx, rightPx) + 10;
+    const minY = Math.min(topPx, bottomPx) - 10;
+    const maxY = Math.max(topPx, bottomPx) + 8;
+
+    return {
+      minX,
+      maxX,
+      minY,
+      maxY,
+      anchorX,
+      anchorY,
+    };
+  }
+
+  _updateCatHoverState() {
+    const rect = this._getCatScreenRect();
+    if (!rect) return;
+
+    const isInside =
+      this.pointerPx.x >= rect.minX &&
+      this.pointerPx.x <= rect.maxX &&
+      this.pointerPx.y >= rect.minY &&
+      this.pointerPx.y <= rect.maxY;
+
+    const shouldShow = isInside || this.catPinned;
+    this.container.style.cursor = isInside ? 'pointer' : 'default';
+
+    const movedEnough =
+      Math.abs(rect.anchorX - this.lastCatAnchor.x) > 1.5 ||
+      Math.abs(rect.anchorY - this.lastCatAnchor.y) > 1.5;
+
+    if (shouldShow !== this.catHovered || (shouldShow && movedEnough)) {
+      this.catHovered = shouldShow;
+      this.lastCatAnchor.x = rect.anchorX;
+      this.lastCatAnchor.y = rect.anchorY;
+      this.onCatHover?.({
+        hovered: shouldShow,
+        x: rect.anchorX,
+        y: rect.anchorY,
+      });
+    }
   }
 
   _buildCrowd(crowdSprites) {
@@ -467,6 +590,9 @@ export class CrowdWebGLStage {
       if (this.heroMesh) {
         this.heroMesh.material.uniforms.uStageHalfWidth.value = this.stageHalfWidth;
       }
+      if (this.catMesh) {
+        this.catMesh.material.uniforms.uStageHalfWidth.value = this.stageHalfWidth;
+      }
       if (this.paused) {
         this._renderScene(0);
       }
@@ -475,21 +601,52 @@ export class CrowdWebGLStage {
     this._onPointerMove = (e) => {
       const rect = this.container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+      this.pointerPx.x = localX;
+      this.pointerPx.y = localY;
+
+      const nx = (localX / rect.width) * 2 - 1;
+      const ny = (localY / rect.height) * 2 - 1;
       this.pointerTarget.x = THREE.MathUtils.clamp(nx, -1, 1);
       this.pointerTarget.y = THREE.MathUtils.clamp(ny, -1, 1);
+      this._updateCatHoverState();
     };
 
     this._onPointerLeave = () => {
       this.pointerTarget.x = 0;
       this.pointerTarget.y = 0;
+      this.pointerPx.x = -9999;
+      this.pointerPx.y = -9999;
+      this.catPinned = false;
+      this._updateCatHoverState();
+    };
+
+    this._onPointerDown = (e) => {
+      const rect = this.container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      this.pointerPx.x = e.clientX - rect.left;
+      this.pointerPx.y = e.clientY - rect.top;
+      const catRect = this._getCatScreenRect();
+      if (
+        catRect &&
+        this.pointerPx.x >= catRect.minX &&
+        this.pointerPx.x <= catRect.maxX &&
+        this.pointerPx.y >= catRect.minY &&
+        this.pointerPx.y <= catRect.maxY
+      ) {
+        this.catPinned = !this.catPinned;
+      } else if (this.catPinned) {
+        this.catPinned = false;
+      }
+      this._updateCatHoverState();
     };
 
     this._resizeObserver = new ResizeObserver(this._onResize);
     this._resizeObserver.observe(this.container);
     this.container.addEventListener('pointermove', this._onPointerMove, { passive: true });
     this.container.addEventListener('pointerleave', this._onPointerLeave, { passive: true });
+    this.container.addEventListener('pointerdown', this._onPointerDown, { passive: true });
 
     // Pause automatically when scrolled offscreen
     this._intersectionObserver = new IntersectionObserver(
@@ -620,6 +777,24 @@ export class CrowdWebGLStage {
       );
     }
 
+    // Luna standing calmly beside Yash: gentle cat breath + subtle attentive tilt
+    if (this.catMesh) {
+      const catBreath = 1 + Math.sin(this.elapsed * 2.1 + 0.8) * 0.011;
+      this.catMesh.scale.set(this.catBaseScale.x, this.catBaseScale.y * catBreath, 1);
+      this.catMesh.rotation.y = THREE.MathUtils.damp(
+        this.catMesh.rotation.y,
+        this.pointerSmooth.x * 0.09,
+        5.5,
+        dt || 0.016
+      );
+      this.catMesh.rotation.z = THREE.MathUtils.damp(
+        this.catMesh.rotation.z,
+        Math.sin(this.elapsed * 1.1) * 0.014 - this.pointerSmooth.x * 0.015,
+        5.0,
+        dt || 0.016
+      );
+    }
+
     // Update walking pedestrians across all 3 depth planes
     const wrapLimit = this.stageHalfWidth + 1.1;
 
@@ -659,6 +834,10 @@ export class CrowdWebGLStage {
     }
 
     this.renderer.render(this.scene, this.camera);
+
+    if (this.catHovered) {
+      this._updateCatHoverState();
+    }
   }
 
   dispose() {
@@ -672,6 +851,9 @@ export class CrowdWebGLStage {
     }
     if (this._onPointerLeave) {
       this.container.removeEventListener('pointerleave', this._onPointerLeave);
+    }
+    if (this._onPointerDown) {
+      this.container.removeEventListener('pointerdown', this._onPointerDown);
     }
 
     if (this.renderer?.domElement) {

@@ -101,12 +101,128 @@
   justify-content: center;
 }
 
-.lottie {
+.lottieWrap {
+  position: relative;
   width: 100%;
   max-width: 480px;
-  aspect-ratio: 1 / 1;   /* always square — never distorts */
-  height: auto;           /* NEVER set height manually */
+  aspect-ratio: 1 / 1;   /* matches .lottie so hotspot stays locked at all sizes */
+}
+
+.lottie {
+  width: 100%;
+  height: 100%;
+  display: block;
   filter: drop-shadow(0 8px 32px var(--color-shadow));
+}
+
+/* ── Cat interactive hotspot (exact Lottie cat layer bounds) ── */
+.catHotspot {
+  position: absolute;
+  left: 61%;
+  top: 65%;
+  width: 31%;
+  height: 20%;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  padding: 0;
+}
+
+.catHotspot:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* ── Frosted-glass thought cloud (matches navbar liquid glassmorphism) ── */
+.lunaCloud {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  right: 2%;
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  pointer-events: none;
+
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(10, 10, 14, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  color: var(--color-text);
+  z-index: 10;
+}
+
+:global([data-theme="dark"]) .lunaCloud {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.32),
+    0 1px 0 rgba(255, 255, 255, 0.2) inset;
+}
+
+.lunaText {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.55);
+}
+
+:global([data-theme="dark"]) .lunaText {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.lunaName {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+:global([data-theme="dark"]) .lunaName {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+/* Trailing frosted-glass thought-cloud droplets pointing to Luna */
+.cloudDotLg,
+.cloudDotSm {
+  position: absolute;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(10, 10, 14, 0.08);
+}
+
+:global([data-theme="dark"]) .cloudDotLg,
+:global([data-theme="dark"]) .cloudDotSm {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+}
+
+.cloudDotLg {
+  width: 10px;
+  height: 10px;
+  right: 34%;
+  bottom: -12px;
+}
+
+.cloudDotSm {
+  width: 6px;
+  height: 6px;
+  right: 38%;
+  bottom: -21px;
 }
 
 /* ── Scroll indicator ────────────── */
@@ -146,7 +262,7 @@
     gap: var(--space-8);
   }
 
-  .lottie   { max-width: 320px; }  /* width only — height auto via aspect-ratio */
+  .lottieWrap { max-width: 320px; }
 
   .name { font-size: var(--font-size-4xl); }
   .role { font-size: var(--font-size-lg);  }
@@ -167,8 +283,18 @@
     gap: var(--space-6);
   }
 
-  .visual   { order: -1; }         /* animation above text */
-  .lottie   { max-width: 200px; }  /* compact on mobile */
+  .visual     { order: -1; }         /* animation above text */
+  .lottieWrap { max-width: 200px; }  /* compact on mobile */
+
+  .lunaCloud {
+    padding: 7px 13px;
+    bottom: calc(100% + 12px);
+    right: -8%;
+  }
+
+  .lunaText {
+    font-size: var(--font-size-xs);
+  }
 
   .name { font-size: var(--font-size-4xl); }
   .role { font-size: var(--font-size-lg);  }
@@ -188,7 +314,7 @@
 @media (max-width: 480px) {
   .container { gap: var(--space-4); }
 
-  .lottie   { max-width: 160px; }  /* even more compact */
+  .lottieWrap { max-width: 160px; }  /* even more compact */
 
   .name { font-size: var(--font-size-3xl); }
   .role { font-size: var(--font-size-md);  }

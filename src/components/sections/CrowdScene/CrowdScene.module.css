@@ -74,6 +74,86 @@
   pointer-events: none;
 }
 
+.fallbackCat {
+  height: 26%;
+  width: auto;
+  object-fit: contain;
+  margin-left: -8px;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── Anchor centered strictly above Luna's head (isolated from Framer Motion transforms) ── */
+.lunaAnchor {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 22px));
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Translucent frosted-glass thought cloud matching floating navbar glassmorphism ── */
+.lunaCloud {
+  position: relative;
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(10, 10, 14, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.05) inset;
+  color: #111114;
+}
+
+.lunaText {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.005em;
+  color: #141418;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.78);
+}
+
+.lunaName {
+  font-weight: var(--font-weight-bold);
+  color: #9e5c14;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.cloudDotLg,
+.cloudDotSm {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(10, 10, 14, 0.08);
+}
+
+.cloudDotLg {
+  width: 9px;
+  height: 9px;
+  bottom: -12px;
+}
+
+.cloudDotSm {
+  width: 5px;
+  height: 5px;
+  bottom: -20px;
+}
+
 /* ── Caption Bar ──────────────────────────────── */
 .captionWrap {
   margin-top: var(--space-3);

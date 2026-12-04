@@ -187,7 +187,7 @@ function makeTexture(canvas, maxAnisotropy) {
 }
 
 /**
- * Extracts the center hero character texture (preserving yellow sneakers).
+ * Extracts the center hero character texture in crisp monochrome editorial ink.
  */
 export async function loadHeroSprite(src, maxAnisotropy = 4) {
   const img = await loadImage(src);
@@ -199,6 +199,29 @@ export async function loadHeroSprite(src, maxAnisotropy = 4) {
 
   const { canvas: trimmed, aspect } = processSpriteCanvas(canvas, {
     desaturate: true,
+    whiteThreshold: 232,
+  });
+
+  return {
+    texture: makeTexture(trimmed, maxAnisotropy),
+    aspect,
+  };
+}
+
+/**
+ * Extracts a color-preserving editorial ink sprite (e.g. Luna the orange indie cat)
+ * with exterior white removed and interior white fur/paws kept opaque.
+ */
+export async function loadColorSprite(src, maxAnisotropy = 4) {
+  const img = await loadImage(src);
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+
+  const { canvas: trimmed, aspect } = processSpriteCanvas(canvas, {
+    desaturate: false,
     whiteThreshold: 232,
   });
 

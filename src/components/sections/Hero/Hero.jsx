@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { motion } from 'framer-motion';
+import { lazy, Suspense, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FiGithub, FiLinkedin } from 'react-icons/fi';
 import Button from '../../shared/Button/Button';
 import styles from './Hero.module.css';
@@ -10,6 +10,8 @@ const DotLottieReact = lazy(() =>
 );
 
 function Hero() {
+  const [showLuna, setShowLuna] = useState(false);
+
   return (
     <section className={`${styles.hero} section`} id="home">
       <div className={`${styles.container} container`}>
@@ -103,14 +105,49 @@ function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.3 }}
         >
-          <Suspense fallback={null}>
-            <DotLottieReact
-              src="https://lottie.host/5adf4170-74ba-4a08-b3b4-924ecdfc5fde/Ex2lPTYhQ4.lottie"
-              loop
-              autoplay
-              className={styles.lottie}
-            />
-          </Suspense>
+          <div className={styles.lottieWrap}>
+            <Suspense fallback={null}>
+              <DotLottieReact
+                src="https://lottie.host/5adf4170-74ba-4a08-b3b4-924ecdfc5fde/Ex2lPTYhQ4.lottie"
+                loop
+                autoplay
+                className={styles.lottie}
+              />
+            </Suspense>
+
+            {/* Interactive hotspot positioned directly over the cat in the Lottie animation */}
+            <button
+              type="button"
+              className={styles.catHotspot}
+              aria-label="Say hello to Luna the cat"
+              aria-describedby={showLuna ? 'luna-cloud' : undefined}
+              onMouseEnter={() => setShowLuna(true)}
+              onMouseLeave={() => setShowLuna(false)}
+              onFocus={() => setShowLuna(true)}
+              onBlur={() => setShowLuna(false)}
+              onClick={() => setShowLuna((prev) => !prev)}
+            >
+              <AnimatePresence>
+                {showLuna && (
+                  <motion.span
+                    id="luna-cloud"
+                    role="tooltip"
+                    className={styles.lunaCloud}
+                    initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.94 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <span className={styles.lunaText}>
+                      Her name is <strong className={styles.lunaName}>Luna</strong>
+                    </span>
+                    <span className={styles.cloudDotLg} aria-hidden="true" />
+                    <span className={styles.cloudDotSm} aria-hidden="true" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+          </div>
         </motion.div>
 
         {/* Scroll indicator */}
