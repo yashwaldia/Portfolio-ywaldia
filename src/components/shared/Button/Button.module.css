@@ -65,3 +65,10 @@
 }
 
 .btn:active { transform: translateY(0); }
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

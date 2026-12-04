@@ -1,6 +1,6 @@
 import styles from './Button.module.css';
 
-function Button({ children, variant = 'primary', size = 'md', href, target, onClick, type = 'button', className = '' }) {
+function Button({ children, variant = 'primary', size = 'md', href, target, onClick, type = 'button', disabled = false, className = '' }) {
   const cls = [styles.btn, styles[variant], styles[size], className].filter(Boolean).join(' ');
 
   if (href) {
@@ -10,7 +10,7 @@ function Button({ children, variant = 'primary', size = 'md', href, target, onCl
       </a>
     );
   }
-  return <button type={type} onClick={onClick} className={cls}>{children}</button>;
+  return <button type={type} onClick={onClick} disabled={disabled} className={cls}>{children}</button>;
 }
 
 export default Button;

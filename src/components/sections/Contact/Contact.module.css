@@ -57,10 +57,42 @@ a.infoValue:hover { color: var(--color-accent); }
   box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
+.honeypot {
+  display: none;
+}
+
 .submit { align-self: flex-start; }
 
-.msgSuccess { font-size: var(--font-size-sm); color: #16a34a; margin-top: var(--space-2); }
-.msgError   { font-size: var(--font-size-sm); color: #dc2626; margin-top: var(--space-2); }
+.msgSuccess,
+.msgInfo,
+.msgError {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin-top: var(--space-2);
+}
+
+.msgIcon {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.msgSuccess { color: #16a34a; }
+.msgInfo    { color: #d97706; }
+.msgError   { color: #dc2626; }
+
+.fallbackLink {
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fallbackLink:hover {
+  opacity: 0.8;
+}
 
 /* ── Mobile ──────────────────────── */
 @media (max-width: 768px) {
