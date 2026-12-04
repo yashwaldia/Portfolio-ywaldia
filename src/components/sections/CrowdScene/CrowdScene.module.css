@@ -1,0 +1,92 @@
+.section {
+  padding-block: clamp(3rem, 7vw, 4.75rem);
+  background: var(--color-bg);
+}
+
+.headerWrap {
+  margin-bottom: var(--space-6);
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-normal);
+}
+
+/* ── Editorial Paper Stage (matches crisp B&W ink canvas in both light & dark themes) ── */
+.stageFrame {
+  position: relative;
+  width: 100%;
+  height: clamp(270px, 34vw, 410px);
+  background: #ffffff;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.canvasMount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.canvasReady {
+  opacity: 1;
+}
+
+.loadingState,
+.fallbackStage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #ffffff;
+  padding-bottom: 18px;
+}
+
+.loadingPreview,
+.fallbackImg {
+  height: 82%;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── Caption Bar ──────────────────────────────── */
+.captionWrap {
+  margin-top: var(--space-3);
+}
+
+.caption {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 768px) {
+  .stageFrame {
+    height: clamp(240px, 56vw, 320px);
+  }
+}

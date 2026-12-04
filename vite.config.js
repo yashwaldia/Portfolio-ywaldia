@@ -13,6 +13,7 @@ export default defineConfig({
           if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) return 'motion';
           if (id.includes('@lottiefiles')) return 'lottie';
           if (id.includes('react-icons')) return 'icons';
+          if (id.includes('node_modules/three')) return 'three';
         },
       },
     },

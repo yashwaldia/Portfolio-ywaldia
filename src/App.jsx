@@ -8,12 +8,14 @@ import About        from './components/sections/About/About';
 
 const loadQualification = () => import('./components/sections/Qualification/Qualification');
 const loadProjects      = () => import('./components/sections/Projects/Projects');
+const loadCrowdScene    = () => import('./components/sections/CrowdScene/CrowdScene');
 const loadSkills        = () => import('./components/sections/Skills/Skills');
 const loadCTABanner     = () => import('./components/sections/CTABanner/CTABanner');
 const loadContact       = () => import('./components/sections/Contact/Contact');
 
 const Qualification = lazy(loadQualification);
 const Projects      = lazy(loadProjects);
+const CrowdScene    = lazy(loadCrowdScene);
 const Skills        = lazy(loadSkills);
 const CTABanner     = lazy(loadCTABanner);
 const Contact       = lazy(loadContact);
@@ -26,6 +28,7 @@ function App() {
     idle(() => {
       loadQualification();
       loadProjects();
+      loadCrowdScene();
       loadSkills();
       loadCTABanner();
       loadContact();
@@ -41,9 +44,10 @@ function App() {
         <Suspense fallback={null}>
           <Qualification />
           <Projects />
+          <CTABanner />
           <Skills />
           {/* <Services /> */}
-          <CTABanner />
+          <CrowdScene />
           <Contact />
         </Suspense>
       </main>
