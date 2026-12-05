@@ -66,7 +66,8 @@
 │   │   │   │   └── Hero.module.css
 │   │   │   ├── Projects
 │   │   │   │   ├── ProjectCard.jsx
-│   │   │   │   ├── Projects.jsx
+│   │   │   │   ├── ProjectPreview.jsx (bespoke coded mini-UI preview cards)
+│   │   │   │   ├── Projects.jsx     (interactive horizontal expanding accordion)
 │   │   │   │   └── Projects.module.css
 │   │   │   ├── Qualification
 │   │   │   │   ├── Qualification.jsx

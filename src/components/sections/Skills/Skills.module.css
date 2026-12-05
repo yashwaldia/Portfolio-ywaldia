@@ -1,120 +1,234 @@
-/* ── Grid ─────────────────────────── */
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  max-width: 860px;
-  margin: 0 auto;
+.skills {
+  padding-block: var(--space-20);
 }
 
-/* ── Card ─────────────────────────── */
-.card {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--color-surface);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
-}
-
-.card:hover {
-  border-color: var(--color-accent-soft);
-  box-shadow: 0 4px 20px var(--color-shadow);
-}
-
-.cardOpen {
-  border-color: var(--color-accent);
-}
-
-/* ── Card Header ──────────────────── */
-.cardHeader {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-5) var(--space-6);
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  gap: var(--space-4);
-  transition: background var(--transition-fast);
-}
-
-.cardHeader:hover     { background: var(--color-bg-alt); }
-.cardHeaderOpen       { background: var(--color-accent-soft); }
-.cardHeaderOpen:hover { background: var(--color-accent-soft); }
-
-.cardMeta {
+/* ── Top Header + Segmented Filter Bar ───────────── */
+.topRow {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  margin-bottom: var(--space-10);
 }
 
-.cardTitle {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semi);
+.filterBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.filterBar::-webkit-scrollbar {
+  display: none;
+}
+
+.filterBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: calc(var(--radius-md) - 4px);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  background: transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.filterBtn:hover {
   color: var(--color-text);
 }
 
-.cardHeaderOpen .cardTitle {
-  color: var(--color-accent);
+.filterBtn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-.cardSub {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+.filterActive {
+  background: var(--color-accent);
+  color: #0a0a0a;
+  font-weight: var(--font-weight-semi);
 }
 
-/* ── Chevron ──────────────────────── */
-.chevron {
-  font-size: var(--font-size-xl);
-  color: var(--color-text-muted);
-  transition: transform var(--transition-base);
-  line-height: 1;
-  flex-shrink: 0;
+.filterActive:hover {
+  color: #0a0a0a;
 }
 
-.chevronOpen {
-  transform: rotate(90deg);
-  color: var(--color-accent);
-}
-
-/* ── Card Body ────────────────────── */
-.cardBody {
+/* ── Hairline Architectural Matrix ───────────────── */
+.matrix {
   border-top: 1px solid var(--color-border);
-  padding: var(--space-5) var(--space-6);
 }
 
-/* ── Pill grid ────────────────────── */
-.pillGrid {
+.row {
+  display: grid;
+  grid-template-columns: minmax(250px, 330px) 1fr;
+  align-items: start;
+  gap: var(--space-8);
+  padding: var(--space-7, 1.75rem) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.22s ease;
+}
+
+.row:hover {
+  background: var(--color-surface);
+}
+
+.rowLeft {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
-/* ── Pill chip ────────────────────── */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+.rowIndex {
+  font-size: 0.85rem;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
-  transition: all var(--transition-fast);
-  cursor: default;
-  white-space: nowrap;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
 }
 
-.pill:hover {
-  border-color: var(--color-accent);
+.row:hover .rowIndex {
   color: var(--color-accent);
-  background: var(--color-accent-soft);
 }
 
-/* ── Responsive ───────────────────── */
-@media (max-width: 768px) {
-  .grid { grid-template-columns: 1fr; }
+.rowHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: 1.08rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.rowSubtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* ── Unboxed Minimalist Skill Grid ───────────────── */
+.skillGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 18px;
+  align-items: center;
+}
+
+.skillItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  transition: color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  min-width: 0;
+}
+
+.skillItem:hover {
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+  transform: translateX(2px);
+}
+
+.skillIcon {
+  flex-shrink: 0;
+  color: var(--color-text-light);
+  transition: color 0.18s ease;
+}
+
+.skillItem:hover .skillIcon {
+  color: var(--color-accent);
+}
+
+.skillName {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Tablet (≤ 960px) ────────────────────────────── */
+@media (max-width: 960px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--space-3);
+  }
+
+  .skillGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+}
+
+/* ── Mobile (≤ 640px) ────────────────────────────── */
+@media (max-width: 640px) {
+  .skills {
+    padding-block: var(--space-16);
+  }
+
+  .topRow {
+    margin-bottom: var(--space-8);
+  }
+
+  .filterBar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .filterBtn {
+    min-height: 40px;
+    padding: 0 13px;
+  }
+
+  .row {
+    padding: var(--space-5) 4px;
+    gap: var(--space-4);
+  }
+
+  .rowLeft {
+    gap: var(--space-3);
+  }
+
+  .skillGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+  }
+
+  .skillItem {
+    padding: 8px 6px;
+  }
+
+  .skillName {
+    font-size: 0.82rem;
+  }
+}
+
+/* ── Reduced Motion ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .rowIndex,
+  .skillItem,
+  .skillIcon,
+  .filterBtn {
+    transition: none;
+  }
 }

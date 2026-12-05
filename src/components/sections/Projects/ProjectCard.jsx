@@ -1,92 +1,146 @@
-import { useState } from 'react';
-import { FiPlay, FiGithub, FiChevronDown, FiChevronUp } from 'react-icons/fi';
-import Tag from '../../shared/Tag/Tag';
+import { FiArrowUpRight, FiGithub, FiChevronDown } from 'react-icons/fi';
+import ProjectPreview from './ProjectPreview';
 import styles from './Projects.module.css';
 
-function ProjectCard({ project }) {
-  const { title, description, image, type, tags, liveUrl, repoUrl, featured } = project;
-  const [expanded, setExpanded] = useState(false);
+function ProjectCard({ project, isActive, onActivate }) {
+  const {
+    id,
+    number,
+    title,
+    category,
+    shortTag,
+    accent,
+    description,
+    highlights,
+    tags,
+    liveUrl,
+    liveLabel,
+    repoUrl,
+  } = project;
 
-  const handleMore = (e) => {
-    e.stopPropagation();
-    setExpanded(prev => !prev);
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onActivate();
+    }
   };
 
   return (
-    <div className={[styles.card, featured ? styles.cardFeatured : ''].join(' ')}>
-
-      {/* Screenshot */}
-      <div className={styles.cardImg}>
-        <img src={image} alt={title} loading="lazy" />
-      </div>
-
-      {/* Overlay */}
-      <div className={styles.overlay}>
-        <div className={styles.overlayContent}>
-
-          {/* 1 — Type tag */}
-          <span className={styles.typeTag}>{type}</span>
-
-          {/* 2 — Title */}
-          <h3 className={styles.cardTitle}>{title}</h3>
-
-          {/* 3 — Description + More inline */}
-          <div className={styles.descRow}>
-            <p className={[
-              styles.cardDesc,
-              expanded ? styles.cardDescExpanded : ''
-            ].join(' ')}>
-              {description}
-            </p>
-            <button
-              className={styles.moreBtn}
-              onClick={handleMore}
-              aria-label={expanded ? 'Show less' : 'Show more'}
-            >
-              {expanded
-                ? <><FiChevronUp size={10} style={{ marginRight: 2 }} />Less</>
-                : <><FiChevronDown size={10} style={{ marginRight: 2 }} />More</>
-              }
-            </button>
-          </div>
-
-          {/* 4 — Tags */}
-          <div className={[
-            styles.tags,
-            expanded ? styles.tagsExpanded : ''
-          ].join(' ')}>
-            {tags.map(tag => <Tag key={tag} label={tag} />)}
-          </div>
-
-          {/* 5 — Links */}
-          <div className={styles.links}>
-            {liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.linkBtn}
-              >
-                <FiPlay size={12} style={{ marginRight: 5 }} />
-                Live Demo
-              </a>
-            )}
-            {repoUrl && (
-              <a
-                href={repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.linkGhost}
-              >
-                <FiGithub size={12} style={{ marginRight: 5 }} />
-                GitHub
-              </a>
-            )}
-          </div>
-
+    <article
+      className={`${styles.panel} ${isActive ? styles.panelActive : ''}`}
+      style={{ '--project-accent': accent }}
+      onMouseEnter={onActivate}
+      onClick={onActivate}
+      onFocus={onActivate}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      aria-expanded={isActive}
+      aria-label={`${number}. ${title} — ${category}`}
+    >
+      {/* Desktop collapsed vertical spine */}
+      <div className={styles.spine} aria-hidden={isActive}>
+        <span className={styles.spineNumber}>{number}</span>
+        <div className={styles.spineBottom}>
+          <span className={styles.spineTag}>{shortTag}</span>
+          <h3 className={styles.spineTitle}>{title}</h3>
         </div>
       </div>
-    </div>
+
+      {/* Tablet & mobile accordion header */}
+      <button
+        type="button"
+        className={styles.mobileHeader}
+        onClick={(e) => {
+          e.stopPropagation();
+          onActivate();
+        }}
+        aria-expanded={isActive}
+      >
+        <span className={styles.mobileHeaderLeft}>
+          <span className={styles.mobileNumber}>{number}</span>
+          <span className={styles.mobileTitleGroup}>
+            <span className={styles.mobileTitle}>{title}</span>
+            <span className={styles.mobileMeta}>{shortTag}</span>
+          </span>
+        </span>
+        <FiChevronDown
+          size={18}
+          className={`${styles.mobileChevron} ${isActive ? styles.mobileChevronOpen : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* Expanded project showcase (details + bespoke coded UI preview) */}
+      <div className={styles.expandedWrap}>
+        <div className={styles.expandedBody}>
+          <div className={styles.detailsCol}>
+            <div className={styles.kickerRow}>
+              <span className={styles.indexNum}>{number}</span>
+              <span className={styles.kickerSep} aria-hidden="true">/</span>
+              <span className={styles.category}>{category}</span>
+            </div>
+
+            <h3 className={styles.cardTitle}>{title}</h3>
+
+            <p className={styles.cardDesc}>{description}</p>
+
+            <ul className={styles.highlights} aria-label="Key highlights">
+              {highlights.map((item, idx) => (
+                <li key={item} className={styles.highlightItem}>
+                  <span>{item}</span>
+                  {idx < highlights.length - 1 && (
+                    <span className={styles.metaDot} aria-hidden="true">·</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <div className={styles.stackRow} aria-label="Tech stack">
+              {tags.map((tech, idx) => (
+                <span key={tech} className={styles.stackItem}>
+                  <span>{tech}</span>
+                  {idx < tags.length - 1 && (
+                    <span className={styles.stackSep} aria-hidden="true">/</span>
+                  )}
+                </span>
+              ))}
+            </div>
+
+            <div className={styles.links}>
+              {liveUrl && (
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.linkBtn}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span>{liveLabel || 'Live Demo'}</span>
+                  <FiArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+              {repoUrl && (
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={liveUrl ? styles.linkGhost : styles.linkBtn}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <FiGithub size={14} aria-hidden="true" />
+                  <span>{liveUrl ? 'GitHub' : 'View on GitHub'}</span>
+                  {!liveUrl && <FiArrowUpRight size={15} aria-hidden="true" />}
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.visualCol}>
+            <ProjectPreview id={id} />
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 

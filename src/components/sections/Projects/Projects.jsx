@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import SectionHeader from '../../shared/SectionHeader/SectionHeader';
 import ProjectCard from './ProjectCard';
@@ -5,45 +6,44 @@ import { projectsData } from '../../../data/projects';
 import styles from './Projects.module.css';
 
 function Projects() {
-  const bigRow1  = projectsData.slice(0, 2); // AlzCare, PiHealth
-  const bigRow2  = projectsData.slice(2, 4); // VisionFlow, ChartMasterAI
-  const smallRow = projectsData.slice(4, 7); // Studio 634, Evis Networx, n8n
-
-  // Added isSmall param ↓
-  const renderRow = (items, rowClass, cardClass, baseDelay = 0, isSmall = false) =>
-    items.map((p, i) => (
-      <motion.div
-        key={p.id}
-        className={cardClass}
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.45, delay: baseDelay + i * 0.1 }}
-      >
-        <ProjectCard project={p} isSmall={isSmall} />  {/* passed down ↓ */}
-      </motion.div>
-    ));
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
     <section className={`${styles.projects} section`} id="projects">
       <div className="container">
-        <SectionHeader title="Projects" subtitle="What I've Built" />
+        <SectionHeader title="Projects" subtitle="Selected Engineering Work" />
 
-        {/* Row 1 — 2 big cards */}
-        <div className={styles.bigRow}>
-          {renderRow(bigRow1, styles.bigRow, styles.bigCell, 0)}
+        <motion.div
+          className={styles.deck}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {projectsData.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isActive={activeIndex === index}
+              onActivate={() => setActiveIndex(index)}
+            />
+          ))}
+        </motion.div>
+
+        <div className={styles.deckFooter}>
+          <p className={styles.deckHint}>
+            <span className={styles.hintDesktop}>Hover or select any card to expand</span>
+            <span className={styles.hintMobile}>Tap any project to expand details</span>
+          </p>
+          <a
+            href="https://github.com/yashwaldia?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.allReposLink}
+          >
+            View all repositories on GitHub →
+          </a>
         </div>
-
-        {/* Row 2 — 2 big cards */}
-        <div className={styles.bigRow}>
-          {renderRow(bigRow2, styles.bigRow, styles.bigCell, 0.1)}
-        </div>
-
-        {/* Row 3 — 3 small cards — isSmall: true ↓ */}
-        <div className={styles.smallRow}>
-          {renderRow(smallRow, styles.smallRow, styles.smallCell, 0.15, true)}
-        </div>
-
       </div>
     </section>
   );

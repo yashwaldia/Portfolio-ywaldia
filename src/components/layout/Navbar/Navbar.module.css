@@ -33,7 +33,7 @@
 .header.scrolled {
   top: 14px;
   width: calc(100% - 48px);
-  max-width: 860px;
+  max-width: 920px;
   border-radius: 100px;
 
   background: rgba(var(--color-bg-rgb), 0.6);
@@ -52,7 +52,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-6);
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin: 0 auto;
   transition: padding var(--transition-base), height var(--transition-base);
 }
