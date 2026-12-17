@@ -10,8 +10,8 @@ export const projectsData = [
       'AI-driven stock and technical market analysis platform built for web and React Native (Expo). Evaluates candlestick formations, highlights key support and resistance levels, and exports structured PDF trading reports.',
     highlights: ['Pattern Recognition', 'Web + Mobile App', 'PDF Export'],
     tags: ['React Native', 'Expo', 'TypeScript', 'React', 'Firebase', 'Tailwind CSS'],
-    liveUrl: 'https://www.chartmasterai.com',
-    liveLabel: 'Visit Site',
+    liveUrl: 'https://chart-master-ai.vercel.app',
+    liveLabel: 'Live Demo',
     repoUrl: 'https://github.com/yashwaldia/ChartMasterAI-mobile',
   },
   {
