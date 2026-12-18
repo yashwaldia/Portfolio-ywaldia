@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiGithub, FiLinkedin } from 'react-icons/fi';
 import Button from '../../shared/Button/Button';
@@ -11,6 +11,52 @@ const DotLottieReact = lazy(() =>
 
 function Hero() {
   const [showLuna, setShowLuna] = useState(false);
+  const [isTouchDevice] = useState(() =>
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)').matches)
+  );
+  const hotspotRef = useRef(null);
+  const peekTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isTouchDevice) return undefined;
+
+    // On mobile/touch screens, auto-peek Luna's cloud briefly once the hero settles
+    const showTimer = window.setTimeout(() => {
+      setShowLuna(true);
+      peekTimerRef.current = window.setTimeout(() => {
+        setShowLuna(false);
+      }, 4000);
+    }, 950);
+
+    return () => {
+      window.clearTimeout(showTimer);
+      if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
+    };
+  }, [isTouchDevice]);
+
+  // Dismiss open cloud on mobile when tapping anywhere outside Luna
+  useEffect(() => {
+    if (!showLuna || !isTouchDevice) return undefined;
+
+    const handleOutsideTap = (e) => {
+      if (hotspotRef.current && !hotspotRef.current.contains(e.target)) {
+        if (peekTimerRef.current) window.clearTimeout(peekTimerRef.current);
+        setShowLuna(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleOutsideTap, { passive: true });
+    return () => document.removeEventListener('pointerdown', handleOutsideTap);
+  }, [showLuna, isTouchDevice]);
+
+  const handleCatTap = () => {
+    if (peekTimerRef.current) {
+      window.clearTimeout(peekTimerRef.current);
+      peekTimerRef.current = null;
+    }
+    setShowLuna((prev) => !prev);
+  };
 
   return (
     <section className={`${styles.hero} section`} id="home">
@@ -117,16 +163,28 @@ function Hero() {
 
             {/* Interactive hotspot positioned directly over the cat in the Lottie animation */}
             <button
+              ref={hotspotRef}
               type="button"
               className={styles.catHotspot}
               aria-label="Say hello to Luna the cat"
+              aria-expanded={showLuna}
               aria-describedby={showLuna ? 'luna-cloud' : undefined}
-              onMouseEnter={() => setShowLuna(true)}
-              onMouseLeave={() => setShowLuna(false)}
-              onFocus={() => setShowLuna(true)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setShowLuna(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') setShowLuna(false);
+              }}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) setShowLuna(true);
+              }}
               onBlur={() => setShowLuna(false)}
-              onClick={() => setShowLuna((prev) => !prev)}
+              onClick={handleCatTap}
             >
+              {isTouchDevice && !showLuna && (
+                <span className={styles.touchBeacon} aria-hidden="true" />
+              )}
+
               <AnimatePresence>
                 {showLuna && (
                   <motion.span

@@ -211,8 +211,12 @@ export class CrowdWebGLStage {
     this.pointerTarget = { x: 0, y: 0 };
     this.pointerSmooth = { x: 0, y: 0 };
     this.pointerPx = { x: -9999, y: -9999 };
+    this.pointerIsMouse = false;
     this.catHovered = false;
     this.catPinned = false;
+    this.catAutoPeek = false;
+    this._peekTimeoutId = 0;
+    this._tapStart = null;
     this.lastCatAnchor = { x: -1, y: -1 };
 
     this.frameId = 0;
@@ -478,14 +482,15 @@ export class CrowdWebGLStage {
     const rect = this._getCatScreenRect();
     if (!rect) return;
 
-    const isInside =
+    const isMouseInside =
+      this.pointerIsMouse &&
       this.pointerPx.x >= rect.minX &&
       this.pointerPx.x <= rect.maxX &&
       this.pointerPx.y >= rect.minY &&
       this.pointerPx.y <= rect.maxY;
 
-    const shouldShow = isInside || this.catPinned;
-    this.container.style.cursor = isInside ? 'pointer' : 'default';
+    const shouldShow = isMouseInside || this.catPinned || this.catAutoPeek;
+    this.container.style.cursor = isMouseInside ? 'pointer' : 'default';
 
     const movedEnough =
       Math.abs(rect.anchorX - this.lastCatAnchor.x) > 1.5 ||
@@ -501,6 +506,23 @@ export class CrowdWebGLStage {
         y: rect.anchorY,
       });
     }
+  }
+
+  peekCat(durationMs = 4200) {
+    if (this.disposed) return;
+    if (this._peekTimeoutId) {
+      window.clearTimeout(this._peekTimeoutId);
+      this._peekTimeoutId = 0;
+    }
+    this.catAutoPeek = true;
+    this._updateCatHoverState();
+    this._peekTimeoutId = window.setTimeout(() => {
+      this._peekTimeoutId = 0;
+      this.catAutoPeek = false;
+      if (!this.disposed) {
+        this._updateCatHoverState();
+      }
+    }, durationMs);
   }
 
   _buildCrowd(crowdSprites) {
@@ -599,10 +621,12 @@ export class CrowdWebGLStage {
     };
 
     this._onPointerMove = (e) => {
+      if (e.pointerType !== 'mouse') return;
       const rect = this.container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const localX = e.clientX - rect.left;
       const localY = e.clientY - rect.top;
+      this.pointerIsMouse = true;
       this.pointerPx.x = localX;
       this.pointerPx.y = localY;
 
@@ -613,32 +637,72 @@ export class CrowdWebGLStage {
       this._updateCatHoverState();
     };
 
-    this._onPointerLeave = () => {
+    this._onPointerLeave = (e) => {
       this.pointerTarget.x = 0;
       this.pointerTarget.y = 0;
-      this.pointerPx.x = -9999;
-      this.pointerPx.y = -9999;
-      this.catPinned = false;
-      this._updateCatHoverState();
+      // On touch devices, finger-up dispatches pointerleave; keep catPinned intact
+      if (e.pointerType === 'mouse') {
+        this.pointerIsMouse = false;
+        this.pointerPx.x = -9999;
+        this.pointerPx.y = -9999;
+        this.catPinned = false;
+        this._updateCatHoverState();
+      }
     };
 
     this._onPointerDown = (e) => {
+      this._tapStart = {
+        x: e.clientX,
+        y: e.clientY,
+        pointerType: e.pointerType,
+      };
+    };
+
+    this._onPointerUp = (e) => {
+      const start = this._tapStart;
+      this._tapStart = null;
+      if (!start) return;
+
+      // Ignore scroll/swipe gestures so normal page scrolling never toggles Luna accidentally
+      const dragDist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+      if (dragDist > 14) return;
+
       const rect = this.container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      this.pointerPx.x = e.clientX - rect.left;
-      this.pointerPx.y = e.clientY - rect.top;
+
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+      const isTouch = e.pointerType !== 'mouse';
+      this.pointerIsMouse = !isTouch;
+      this.pointerPx.x = localX;
+      this.pointerPx.y = localY;
+
       const catRect = this._getCatScreenRect();
-      if (
+      const pad = isTouch ? 24 : 0;
+      const hitCat =
         catRect &&
-        this.pointerPx.x >= catRect.minX &&
-        this.pointerPx.x <= catRect.maxX &&
-        this.pointerPx.y >= catRect.minY &&
-        this.pointerPx.y <= catRect.maxY
-      ) {
-        this.catPinned = !this.catPinned;
-      } else if (this.catPinned) {
+        localX >= catRect.minX - pad &&
+        localX <= catRect.maxX + pad &&
+        localY >= catRect.minY - pad &&
+        localY <= catRect.maxY + pad;
+
+      if (this._peekTimeoutId) {
+        window.clearTimeout(this._peekTimeoutId);
+        this._peekTimeoutId = 0;
+      }
+
+      if (hitCat) {
+        if (this.catAutoPeek) {
+          this.catAutoPeek = false;
+          this.catPinned = true;
+        } else {
+          this.catPinned = !this.catPinned;
+        }
+      } else if (this.catPinned || this.catAutoPeek) {
+        this.catAutoPeek = false;
         this.catPinned = false;
       }
+
       this._updateCatHoverState();
     };
 
@@ -647,6 +711,7 @@ export class CrowdWebGLStage {
     this.container.addEventListener('pointermove', this._onPointerMove, { passive: true });
     this.container.addEventListener('pointerleave', this._onPointerLeave, { passive: true });
     this.container.addEventListener('pointerdown', this._onPointerDown, { passive: true });
+    this.container.addEventListener('pointerup', this._onPointerUp, { passive: true });
 
     // Pause automatically when scrolled offscreen
     this._intersectionObserver = new IntersectionObserver(
@@ -844,6 +909,10 @@ export class CrowdWebGLStage {
     this.disposed = true;
     this._stopLoop();
 
+    if (this._peekTimeoutId) {
+      window.clearTimeout(this._peekTimeoutId);
+      this._peekTimeoutId = 0;
+    }
     this._resizeObserver?.disconnect();
     this._intersectionObserver?.disconnect();
     if (this._onPointerMove) {
@@ -854,6 +923,9 @@ export class CrowdWebGLStage {
     }
     if (this._onPointerDown) {
       this.container.removeEventListener('pointerdown', this._onPointerDown);
+    }
+    if (this._onPointerUp) {
+      this.container.removeEventListener('pointerup', this._onPointerUp);
     }
 
     if (this.renderer?.domElement) {

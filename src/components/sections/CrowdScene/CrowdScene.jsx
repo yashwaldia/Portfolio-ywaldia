@@ -12,6 +12,8 @@ const CROWD_SHEETS = [crowdSheetA, crowdSheetB, crowdSheetC];
 
 function CrowdScene() {
   const mountRef = useRef(null);
+  const stageRef = useRef(null);
+  const hasAutoPeekedRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [catTooltip, setCatTooltip] = useState({ hovered: false, x: 0, y: 0 });
@@ -38,15 +40,48 @@ function CrowdScene() {
         setCatTooltip(info);
       },
     });
+    stageRef.current = stage;
 
     if (prefersReducedMotion) {
       stage.setPaused(true);
     }
 
     return () => {
+      stageRef.current = null;
       stage.dispose();
     };
   }, []);
+
+  // On touch/mobile devices, smoothly peek Luna's name once when scrolling into view
+  useEffect(() => {
+    if (!ready || fallback) return undefined;
+    const el = mountRef.current;
+    if (!el) return undefined;
+
+    const isTouch = window.matchMedia?.('(hover: none), (pointer: coarse)').matches;
+    if (!isTouch) return undefined;
+
+    let peekDelayId = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting && !hasAutoPeekedRef.current) {
+          hasAutoPeekedRef.current = true;
+          peekDelayId = window.setTimeout(() => {
+            stageRef.current?.peekCat(4200);
+          }, 350);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.45 }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (peekDelayId) window.clearTimeout(peekDelayId);
+    };
+  }, [ready, fallback]);
 
   return (
     <section className={styles.section} aria-label="Interactive street crossing scene">
